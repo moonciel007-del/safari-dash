@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safari Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #080810;
+      --surface:   #12121f;
+      --panel:     #14141f;
+      --panel2:    #1a1a2a;
+      --border:    #252535;
+      --border2:   #30304a;
+      --accent:    #00d4ff;
+      --accent2:   #ff6b9d;
+      --accent3:   #a8ff78;
+      --gold:      #ffd166;
+      --text:      #e2e2f0;
+      --muted:     #5a5a7a;
+      --muted2:    #2e2e48;
+      --good:      #4ade80;
+      --moderate:  #facc15;
+      --bad:       #fb923c;
+      --verybad:   #f43f5e;
+      --radius:    14px;
+    }
+    html,body{height:100%;}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      position: relative;
+    }
+    body::before {
+      content:'';position:fixed;inset:0;
+      background-image:
+        linear-gradient(var(--border2) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border2) 1px, transparent 1px);
+      background-size:48px 48px;
+      opacity:0.15;pointer-events:none;z-index:0;
+    }
+    body::after {
+      content:'';position:fixed;
+      top:-20vh;left:50%;transform:translateX(-50%);
+      width:900px;height:700px;
+      background:radial-gradient(ellipse at center,rgba(0,212,255,0.055) 0%,transparent 70%);
+      pointer-events:none;z-index:0;
+    }
+    .wrapper {
+      position:relative;z-index:1;
+      max-width:1140px;margin:0 auto;
+      padding:1.75rem 1.5rem 1.5rem;
+      display:flex;flex-direction:column;gap:1.25rem;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      display:flex;align-items:center;justify-content:space-between;
+      padding-bottom:1rem;border-bottom:1px solid var(--border);
+    }
+    .logo {
+      font-family:'Bebas Neue',sans-serif;font-size:1.5rem;
+      letter-spacing:0.15em;display:flex;align-items:center;gap:0.55rem;
+    }
+    .logo-dot {
+      width:8px;height:8px;border-radius:50%;
+      background:var(--accent);box-shadow:0 0 12px var(--accent);
+      animation:glowpulse 2s ease-in-out infinite;
+    }
+    @keyframes glowpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
+    .topbar-right{display:flex;align-items:center;gap:1.25rem;}
+    .update-info {
+      font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+      color:var(--muted);text-align:right;line-height:1.65;
+    }
+    .update-info em{color:var(--accent);font-style:normal;}
+    .refresh-btn {
+      background:var(--surface);border:1px solid var(--border2);color:var(--muted);
+      width:34px;height:34px;border-radius:8px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;transition:all .2s;
+    }
+    .refresh-btn:hover{color:var(--accent);border-color:var(--accent);box-shadow:0 0 12px rgba(0,212,255,.2);}
+    .refresh-btn.spin svg{animation:rotateit .7s linear infinite;}
+    @keyframes rotateit{to{transform:rotate(360deg)}}
+
+    /* ── MAIN GRID ── */
+    .main-grid{display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start;}
+
+    /* ── PANEL ── */
+    .panel {
+      background:var(--panel);border:1px solid var(--border);
+      border-radius:var(--radius);padding:1.4rem;
+      position:relative;overflow:hidden;
+      animation:fadeUp .5s ease both;
+    }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    .panel::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent 0%,var(--border2) 30%,var(--border2) 70%,transparent 100%);
+    }
+    .panel-tag {
+      font-family:'JetBrains Mono',monospace;font-size:.62rem;
+      letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+      margin-bottom:1.1rem;display:flex;align-items:center;gap:.5rem;
+    }
+    .panel-tag::before{content:'';display:inline-block;width:3px;height:10px;border-radius:2px;}
+    .panel-tag.c::before{background:var(--accent);}
+    .panel-tag.p::before{background:var(--accent2);}
+    .panel-tag.g::before{background:var(--accent3);}
+
+    /* ── CALENDAR ── */
+    .cal-nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;}
+    .cal-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:.05em;}
+    .cal-btns{display:flex;gap:.4rem;}
+    .cal-btn {
+      background:var(--surface);border:1px solid var(--border);color:var(--muted);
+      width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:.85rem;
+      display:flex;align-items:center;justify-content:center;transition:all .15s;
+      font-family:'JetBrains Mono',monospace;
+    }
+    .cal-btn:hover{border-color:var(--accent);color:var(--accent);}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+    .cal-dow {
+      text-align:center;font-family:'JetBrains Mono',monospace;
+      font-size:.85rem;letter-spacing:.05em;color:var(--muted);padding:.35rem 0 .6rem;
+    }
+    .cal-dow:first-child{color:rgba(244,63,94,.7);}
+    .cal-dow:last-child{color:rgba(0,212,255,.7);}
+    .cal-day {
+      aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+      font-family:'JetBrains Mono',monospace;font-size:1rem;
+      border-radius:7px;cursor:pointer;transition:all .12s;color:var(--text);
+    }
+    .cal-day.dim{color:var(--muted2);}
+    .cal-day.sun{color:rgba(244,63,94,.75);}
+    .cal-day.sat{color:rgba(0,212,255,.75);}
+    .cal-day:not(.empty):not(.today):hover{background:var(--panel2);}
+    .cal-day.today{
+      background:var(--accent);color:var(--bg)!important;font-weight:700;
+      box-shadow:0 0 0 1px var(--accent),0 0 18px rgba(0,212,255,.35);
+    }
+
+    /* ── CLOCK ── */
+    .clock-wrap{text-align:center;}
+    .clock-digits {
+      font-family:'JetBrains Mono',monospace;font-size:3.4rem;font-weight:700;
+      color:var(--text);letter-spacing:-0.03em;line-height:1;
+      text-shadow:0 0 40px rgba(0,212,255,.12);
+    }
+    .c-sep{color:var(--accent);animation:blink 1s step-end infinite;}
+    @keyframes blink{50%{opacity:.12}}
+    .dow-chips{display:flex;justify-content:center;gap:4px;margin-top:.75rem;}
+    .dow-chip {
+      font-family:'JetBrains Mono',monospace;font-size:.6rem;
+      padding:3px 7px;border-radius:4px;border:1px solid var(--border);color:var(--muted);transition:all .2s;
+    }
+    .dow-chip.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.08);box-shadow:0 0 10px rgba(0,212,255,.15);}
+    .date-label{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);margin-top:.5rem;}
+
+    /* ── WEATHER ── */
+    .weather-hero{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+    .w-icon{font-size:3rem;line-height:1;filter:drop-shadow(0 0 10px rgba(255,255,200,.25));}
+    .w-temp{font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:.02em;line-height:1;}
+    .w-temp sup{font-size:1.1rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+    .w-desc{font-size:.8rem;color:var(--muted);margin-top:.25rem;}
+    .w-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;}
+    .w-stat{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.55rem .75rem;}
+    .w-stat-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.25rem;}
+    .w-stat-val{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:500;}
+
+    /* hourly */
+    .hourly-strip{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-top:1rem;}
+    .hourly-strip::-webkit-scrollbar{display:none;}
+    .h-item{flex:0 0 52px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.45rem 0;text-align:center;}
+    .h-item.now{border-color:var(--accent);background:rgba(0,212,255,.06);}
+    .h-time{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);margin-bottom:3px;}
+    .h-ico{font-size:1.1rem;}
+    .h-t{font-family:'JetBrains Mono',monospace;font-size:.75rem;margin-top:3px;}
+
+    /* ── DUST ── */
+    .dust-cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+    .dust-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.9rem;position:relative;overflow:hidden;}
+    .dust-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 10px 10px;}
+    .dust-card.good::after{background:var(--good);}
+    .dust-card.moderate::after{background:var(--moderate);}
+    .dust-card.bad::after{background:var(--bad);}
+    .dust-card.verybad::after{background:var(--verybad);}
+    .dust-name{font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.4rem;}
+    .dust-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;}
+    .dust-num.good{color:var(--good);text-shadow:0 0 18px rgba(74,222,128,.3);}
+    .dust-num.moderate{color:var(--moderate);text-shadow:0 0 18px rgba(250,204,21,.3);}
+    .dust-num.bad{color:var(--bad);text-shadow:0 0 18px rgba(251,146,60,.3);}
+    .dust-num.verybad{color:var(--verybad);text-shadow:0 0 18px rgba(244,63,94,.3);}
+    .dust-unit{font-size:.62rem;color:var(--muted);margin-top:2px;}
+    .dust-grade{font-size:.72rem;font-weight:500;margin-top:.3rem;}
+    .dust-grade.good{color:var(--good);}
+    .dust-grade.moderate{color:var(--moderate);}
+    .dust-grade.bad{color:var(--bad);}
+    .dust-grade.verybad{color:var(--verybad);}
+    .aqi-bar-wrap{background:var(--panel2);border-radius:99px;height:6px;overflow:hidden;margin-top:.75rem;}
+    .aqi-bar{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--good) 0%,var(--moderate) 40%,var(--bad) 70%,var(--verybad) 100%);}
+    .aqi-labels{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--muted);margin-top:4px;}
+
+    /* skeleton */
+    .sk{display:flex;flex-direction:column;gap:.5rem;}
+    .sk-line{height:12px;border-radius:4px;background:linear-gradient(90deg,var(--surface) 25%,var(--panel2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;}
+    @keyframes shimmer{to{background-position:-200% 0}}
+    .sk-line.s{width:45%;}.sk-line.m{width:70%;}
+
+    /* ── FOOTER ── */
+    .footer-bar{display:flex;justify-content:space-between;align-items:center;padding-top:.75rem;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);}
+    .live-row{display:flex;align-items:center;gap:.5rem;}
+    .live-dot{width:5px;height:5px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good);animation:glowpulse 2s ease-in-out infinite;}
+
+    @media(max-width:720px){.main-grid{grid-template-columns:1fr;}.clock-digits{font-size:2.5rem;}.w-temp{font-size:2.5rem;}}
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo"><div class="logo-dot"></div>SAFARI DASH</div>
+    <div class="topbar-right">
+      <div class="update-info">
+        마지막 갱신: <em id="lastUpdate">--:--:--</em><br>
+        다음 갱신까지: <em id="countdown">5:00</em>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" title="지금 갱신" onclick="manualRefresh()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- CALENDAR -->
+    <div class="panel" style="animation-delay:0s">
+      <div class="panel-tag c">월간 달력</div>
+      <div class="cal-nav-row">
+        <div class="cal-title" id="calTitle"></div>
+        <div class="cal-btns">
+          <button class="cal-btn" id="prevM">‹</button>
+          <button class="cal-btn" id="todayM" style="font-size:.5rem;color:var(--accent);border-color:rgba(0,212,255,.4)">●</button>
+          <button class="cal-btn" id="nextM">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <!-- RIGHT COL -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+      <!-- CLOCK -->
+      <div class="panel" style="animation-delay:.07s">
+        <div class="panel-tag p">현재 시각</div>
+        <div class="clock-wrap">
+          <div class="clock-digits" id="clockDigits">--<span class="c-sep">:</span>--<span class="c-sep">:</span>--</div>
+          <div class="dow-chips" id="dowChips"></div>
+          <div class="date-label" id="dateLabel"></div>
+        </div>
+      </div>
+
+      <!-- WEATHER -->
+      <div class="panel" style="animation-delay:.14s">
+        <div class="panel-tag c">날씨 — 경기도 해곡</div>
+        <div id="weatherBody"><div class="sk"><div class="sk-line m"></div><div class="sk-line s"></div><div class="sk-line"></div></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DUST PANEL -->
+  <div class="panel" style="animation-delay:.2s">
+    <div class="panel-tag g">대기질 · 미세먼지 — 경기도 해곡</div>
+    <div id="dustBody"><div class="sk"><div class="sk-line m"></div><div class="sk-line s"></div></div></div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer-bar">
+    <span>Open-Meteo (날씨 · 대기질) &nbsp;·&nbsp; 위치: 경기도 해곡 37.65°N 127.22°E &nbsp;·&nbsp; 5분 자동 갱신</span>
+    <div class="live-row"><div class="live-dot"></div>LIVE</div>
+  </footer>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────
+const LAT = 37.65, LON = 127.22;
+const REFRESH_SEC = 300;
+const DAYS_KO    = ['일','월','화','수','목','금','토'];
+const DAYS_FULL  = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+const MONTHS_KO  = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const WMO = {
+  0:['☀️','맑음'],1:['🌤','대체로 맑음'],2:['⛅','구름 조금'],3:['☁️','흐림'],
+  45:['🌫','안개'],48:['🌫','서리 안개'],
+  51:['🌦','가벼운 이슬비'],53:['🌦','이슬비'],55:['🌧','강한 이슬비'],
+  61:['🌧','약한 비'],63:['🌧','비'],65:['🌧','강한 비'],
+  71:['🌨','약한 눈'],73:['❄️','눈'],75:['❄️','강한 눈'],77:['🌨','싸락눈'],
+  80:['🌦','소나기'],81:['🌧','강한 소나기'],82:['⛈','폭우'],
+  85:['🌨','눈 소나기'],86:['❄️','강한 눈 소나기'],
+  95:['⛈','뇌우'],96:['⛈','우박 뇌우'],99:['⛈','강한 우박 뇌우']
+};
+const pad = n => String(n).padStart(2,'0');
+const windDirStr = deg => (['N','NE','E','SE','S','SW','W','NW'])[Math.round(deg/45)%8];
+
+// ─── CLOCK ───────────────────────────────────────────
+function tickClock(){
+  const now = new Date();
+  document.getElementById('clockDigits').innerHTML =
+    `${pad(now.getHours())}<span class="c-sep">:</span>${pad(now.getMinutes())}<span class="c-sep">:</span>${pad(now.getSeconds())}`;
+  const chips = document.getElementById('dowChips');
+  if(!chips.children.length)
+    chips.innerHTML = DAYS_KO.map((d,i)=>`<div class="dow-chip" id="ch${i}">${d}</div>`).join('');
+  DAYS_KO.forEach((_,i)=>document.getElementById('ch'+i).classList.toggle('active', i===now.getDay()));
+  document.getElementById('dateLabel').textContent =
+    `${now.getFullYear()}년 ${MONTHS_KO[now.getMonth()]} ${now.getDate()}일 (${DAYS_FULL[now.getDay()]})`;
+}
+setInterval(tickClock, 1000); tickClock();
+
+// ─── CALENDAR ───────────────────────────────────────────
+const today = new Date(); let vy=today.getFullYear(), vm=today.getMonth();
+function buildCal(y,m){
+  document.getElementById('calTitle').textContent = `${y}년 ${MONTHS_KO[m]}`;
+  const g = document.getElementById('calGrid'); g.innerHTML='';
+  DAYS_KO.forEach(d=>{ const e=document.createElement('div');e.className='cal-dow';e.textContent=d;g.appendChild(e); });
+  const fd=new Date(y,m,1).getDay(), dim=new Date(y,m+1,0).getDate(), pd=new Date(y,m,0).getDate();
+  for(let i=fd-1;i>=0;i--){ const e=document.createElement('div');e.className='cal-day dim';e.textContent=pd-i;g.appendChild(e); }
+  for(let d=1;d<=dim;d++){
+    const e=document.createElement('div'), dow=(fd+d-1)%7;
+    let c='cal-day';
+    if(dow===0) c+=' sun'; if(dow===6) c+=' sat';
+    if(d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear()) c+=' today';
+    e.className=c; e.textContent=d; g.appendChild(e);
+  }
+  const tail=(fd+dim)%7===0?0:7-(fd+dim)%7;
+  for(let d=1;d<=tail;d++){ const e=document.createElement('div');e.className='cal-day dim';e.textContent=d;g.appendChild(e); }
+}
+document.getElementById('prevM').onclick=()=>{ if(--vm<0){vm=11;vy--;} buildCal(vy,vm); };
+document.getElementById('nextM').onclick=()=>{ if(++vm>11){vm=0;vy++;} buildCal(vy,vm); };
+document.getElementById('todayM').onclick=()=>{ vy=today.getFullYear();vm=today.getMonth();buildCal(vy,vm); };
+buildCal(vy,vm);
+
+// ─── WEATHER ───────────────────────────────────────────
+async function fetchWeather(){
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast`
+      +`?latitude=${LAT}&longitude=${LON}`
+      +`&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation`
+      +`&hourly=temperature_2m,weather_code`
+      +`&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=1`;
+    const d = await (await fetch(url)).json();
+    const c = d.current;
+    const [icon,desc] = WMO[c.weather_code]||['🌡','알 수 없음'];
+    const temp=Math.round(c.temperature_2m), feel=Math.round(c.apparent_temperature);
+    const wind=c.wind_speed_10m.toFixed(1), humi=c.relative_humidity_2m;
+    const rain=c.precipitation.toFixed(1), wdir=windDirStr(c.wind_direction_10m);
+    const nowH=new Date().getHours();
+    const hourly = Array.from({length:8},(_,i)=>{
+      const idx=Math.min(nowH+i,23);
+      const [hico]=WMO[d.hourly.weather_code[idx]]||['🌡'];
+      return `<div class="h-item${i===0?' now':''}">
+        <div class="h-time">${i===0?'지금':pad(idx)+':00'}</div>
+        <div class="h-ico">${hico}</div>
+        <div class="h-t">${Math.round(d.hourly.temperature_2m[idx])}°</div>
+      </div>`;
+    }).join('');
+    document.getElementById('weatherBody').innerHTML = `
+      <div class="weather-hero">
+        <div class="w-icon">${icon}</div>
+        <div><div class="w-temp">${temp}<sup>°C</sup></div><div class="w-desc">${desc}</div></div>
+      </div>
+      <div class="w-stats">
+        <div class="w-stat"><div class="w-stat-label">체감 온도</div><div class="w-stat-val">${feel}°C</div></div>
+        <div class="w-stat"><div class="w-stat-label">습도</div><div class="w-stat-val">${humi}%</div></div>
+        <div class="w-stat"><div class="w-stat-label">풍속 · 방향</div><div class="w-stat-val">${wind} m/s ${wdir}</div></div>
+        <div class="w-stat"><div class="w-stat-label">강수량</div><div class="w-stat-val">${rain} mm</div></div>
+      </div>
+      <div class="hourly-strip">${hourly}</div>`;
+  } catch(e){
+    document.getElementById('weatherBody').innerHTML=`<span style="color:var(--verybad);font-size:.8rem;font-family:'JetBrains Mono',monospace">⚠ 날씨 데이터 오류</span>`;
+  }
+}
+
+// ─── DUST ───────────────────────────────────────────
+function dustGrade(v,type){
+  if(type==='pm25'){ if(v<=15)return['good','좋음'];if(v<=35)return['moderate','보통'];if(v<=75)return['bad','나쁨'];return['verybad','매우나쁨']; }
+  else { if(v<=30)return['good','좋음'];if(v<=80)return['moderate','보통'];if(v<=150)return['bad','나쁨'];return['verybad','매우나쁨']; }
+}
+function aqiGrade(a){ if(a<=50)return['good','좋음',a/200*100];if(a<=100)return['moderate','보통',a/200*100];if(a<=150)return['bad','나쁨',a/200*100];return['verybad','매우나쁨',Math.min(a/200*100,100)]; }
+
+async function fetchDust(){
+  try {
+    const url = `https://air-quality-api.open-meteo.com/v1/air-quality`
+      +`?latitude=${LAT}&longitude=${LON}`
+      +`&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone,european_aqi`
+      +`&timezone=Asia%2FSeoul`;
+    const d = await (await fetch(url)).json();
+    const c = d.current;
+    const pm25=Math.round(c.pm2_5), pm10=Math.round(c.pm10);
+    const aqi=Math.round(c.european_aqi), no2=Math.round(c.nitrogen_dioxide), o3=Math.round(c.ozone);
+    const [gc25,gs25]=dustGrade(pm25,'pm25'), [gc10,gs10]=dustGrade(pm10,'pm10');
+    const [gca,gsa,aqiPct]=aqiGrade(aqi);
+    const aqiColor = gca==='good'?'var(--good)':gca==='moderate'?'var(--moderate)':gca==='bad'?'var(--bad)':'var(--verybad)';
+    document.getElementById('dustBody').innerHTML = `
+      <div class="dust-cards">
+        <div class="dust-card ${gc25}">
+          <div class="dust-name">초미세먼지 PM2.5</div>
+          <div class="dust-num ${gc25}">${pm25}</div>
+          <div class="dust-unit">μg/m³</div>
+          <div class="dust-grade ${gc25}">● ${gs25}</div>
+        </div>
+        <div class="dust-card ${gc10}">
+          <div class="dust-name">미세먼지 PM10</div>
+          <div class="dust-num ${gc10}">${pm10}</div>
+          <div class="dust-unit">μg/m³</div>
+          <div class="dust-grade ${gc10}">● ${gs10}</div>
+        </div>
+      </div>
+      <div style="margin-top:.9rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">유럽 AQI 종합지수</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.82rem;color:${aqiColor}">${aqi} — ${gsa}</span>
+        </div>
+        <div class="aqi-bar-wrap"><div class="aqi-bar" style="width:${Math.min(aqiPct,100)}%"></div></div>
+        <div class="aqi-labels"><span>좋음 0</span><span>보통 50</span><span>나쁨 100</span><span>매우나쁨 150+</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem">
+        <div class="w-stat"><div class="w-stat-label">이산화질소 NO₂</div><div class="w-stat-val">${no2} μg/m³</div></div>
+        <div class="w-stat"><div class="w-stat-label">오존 O₃</div><div class="w-stat-val">${o3} μg/m³</div></div>
+      </div>`;
+  } catch(e){
+    document.getElementById('dustBody').innerHTML=`<span style="color:var(--verybad);font-size:.8rem;font-family:'JetBrains Mono',monospace">⚠ 미세먼지 데이터 오류</span>`;
+  }
+}
+
+// ─── AUTO REFRESH ───────────────────────────────────────────
+let secLeft = REFRESH_SEC;
+function updateLast(){ const n=new Date(); document.getElementById('lastUpdate').textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`; }
+
+function tick(){
+  if(secLeft<=0){ secLeft=REFRESH_SEC; fetchAll(); }
+  const m=Math.floor(secLeft/60), s=secLeft%60;
+  document.getElementById('countdown').textContent=`${m}:${pad(s)}`;
+  secLeft--;
+}
+
+async function fetchAll(){
+  document.getElementById('refreshBtn').classList.add('spin');
+  await Promise.all([fetchWeather(), fetchDust()]);
+  updateLast();
+  document.getElementById('refreshBtn').classList.remove('spin');
+}
+
+function manualRefresh(){ secLeft=REFRESH_SEC; fetchAll(); }
+
+fetchAll();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
